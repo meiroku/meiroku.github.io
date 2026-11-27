@@ -1,77 +1,803 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:MONO@1&display=swap" rel="stylesheet">
-  <title>Meiroku</title>
-  <style>
-    *,
-    *::before,
-    *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" href="data:," />
+    <title>Home</title>
+    <style>
+      :root {
+        color-scheme: dark;
+      }
 
-    body {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100dvh;
-      font-family: "Google Sans Code", monospace;
-      font-optical-sizing: auto;
-      font-weight: 400;
-      font-style: normal;
-      font-variation-settings: "MONO" 1;
-      background-color: #ffffff;
-      color: #8c8c8c;
-    }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
 
-    .clock {
-      text-align: center;
-    }
+      body {
+        display: grid;
+        place-items: center;
+        min-height: 100dvh;
+        padding: 24px 24px 10vh;
+        font-family:
+          ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+          "Liberation Mono", "Hiragino Sans", "Yu Gothic UI", monospace;
+        font-weight: 400;
+        background-color: #000;
+        color: #d4d4cc;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
 
-    .label {
-      font-size: clamp(1rem, 4vw, 1.8rem);
-    }
+      .stage {
+        width: 100%;
+        max-width: 560px;
+        text-align: center;
+      }
 
-    .time {
-      font-size: clamp(3.5rem, 12vw, 6rem);
-      font-variant-numeric: tabular-nums;
-    }
-  </style>
-</head>
-<body>
-  <main class="clock">
-    <h1 class="label">Meiroku JST Clock</h1>
-    <time id="clock" class="time" aria-live="off">--:--:--</time>
-  </main>
+      .clock-group {
+        user-select: none;
+      }
 
-  <script>
-    const timeFormatter = new Intl.DateTimeFormat('ja-JP', {
-      timeZone: 'Asia/Tokyo',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hourCycle: 'h23'
-    });
+      .date {
+        display: block;
+        margin-bottom: 10px;
+        padding-left: 0.16em;
+        font-size: 0.75rem;
+        letter-spacing: 0.16em;
+        color: #7c7c74;
+        font-variant-numeric: tabular-nums;
+      }
 
-    const clockElement = document.getElementById('clock');
+      .time {
+        display: block;
+        font-size: clamp(2.5rem, 11vw, 5.25rem);
+        font-weight: 400;
+        line-height: 1.02;
+        letter-spacing: -0.025em;
+        font-variant-numeric: tabular-nums;
+        color: #d4d4cc;
+      }
 
-    const updateJSTClock = () => {
-      const now = new Date();
-      
-      const formatted = timeFormatter.format(now);
-      clockElement.textContent = formatted;
-      
-      const delay = 1000 - now.getMilliseconds();
-      setTimeout(updateJSTClock, delay);
-    }
-    
-    updateJSTClock();
-  </script>
-</body>
+      .search {
+        position: relative;
+        display: flex;
+        align-items: flex-start;
+        width: 100%;
+        min-height: 56px;
+        margin: clamp(24px, 5vh, 36px) auto 0;
+        padding: 7px 11px 7px 7px;
+        gap: 10px;
+        border: 1px solid #232320;
+        border-radius: 28px;
+        background-color: #0b0b0a;
+        transition:
+          border-color 180ms ease,
+          background-color 180ms ease;
+      }
+
+      .search:hover {
+        border-color: #363632;
+      }
+
+      .search:focus-within {
+        border-color: #5a5a53;
+        background-color: #10100f;
+      }
+
+      .search-input {
+        flex: 1;
+        width: 0;
+        min-width: 0;
+        height: 40px;
+        min-height: 40px;
+        max-height: 184px;
+        padding: 8px 0;
+        border: 0;
+        outline: 0;
+        resize: none;
+        overflow-y: hidden;
+        background: transparent;
+        color: #f2f2ec;
+        font-family: inherit;
+        font-size: 16px;
+        line-height: 24px;
+        letter-spacing: 0.01em;
+        caret-color: #f2f2ec;
+        scrollbar-width: thin;
+        scrollbar-color: #363632 transparent;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .search-input::placeholder {
+        color: #7c7c74;
+        opacity: 1;
+      }
+
+      .search-clear,
+      .engine-button,
+      .engine-option {
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .search-clear {
+        display: grid;
+        place-items: center;
+        flex: 0 0 32px;
+        width: 32px;
+        height: 32px;
+        margin-top: 4px;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: #7c7c74;
+        cursor: pointer;
+        opacity: 0;
+        pointer-events: none;
+        transform: scale(0.9);
+        transition:
+          opacity 150ms ease,
+          transform 150ms ease,
+          background-color 150ms ease,
+          color 150ms ease;
+      }
+
+      .search.has-value .search-clear {
+        opacity: 1;
+        pointer-events: auto;
+        transform: scale(1);
+      }
+
+      .search-clear:hover,
+      .search-clear:focus-visible {
+        background-color: #20201d;
+        color: #f2f2ec;
+      }
+
+      .search-clear:focus-visible,
+      .engine-button:focus-visible,
+      .engine-option:focus-visible {
+        outline: 2px solid #5a5a53;
+        outline-offset: 2px;
+      }
+
+      .engine-picker {
+        position: relative;
+        flex: 0 0 40px;
+        width: 40px;
+        height: 40px;
+        user-select: none;
+      }
+
+      .engine-button {
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 11;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 40px;
+        height: 40px;
+        padding: 9px;
+        overflow: hidden;
+        border: 0;
+        border-radius: 20px;
+        background: transparent;
+        color: #9a9a92;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          width 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+          background-color 180ms ease,
+          color 180ms ease;
+      }
+
+      .engine-button:hover,
+      .engine-button:focus-visible {
+        background-color: #20201d;
+        color: #f2f2ec;
+      }
+
+      .engine-button[aria-expanded="true"] {
+        width: 172px;
+        background-color: #272723;
+        color: #f2f2ec;
+      }
+
+      .engine-letter {
+        display: grid;
+        place-items: center;
+        flex: 0 0 22px;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background-color: transparent;
+        color: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1;
+        transition:
+          background-color 180ms ease,
+          color 180ms ease;
+      }
+
+      .engine-button[aria-expanded="true"] .engine-letter {
+        background-color: #f2f2ec;
+        color: #141413;
+      }
+
+      .engine-name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        opacity: 0;
+        transition: opacity 140ms ease;
+      }
+
+      .engine-button[aria-expanded="true"] .engine-name {
+        opacity: 1;
+        transition-delay: 40ms;
+      }
+
+      .engine-menu {
+        position: absolute;
+        top: -8px;
+        left: -8px;
+        z-index: 10;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        width: 188px;
+        padding: 51px 7px 7px;
+        gap: 2px;
+        border: 1px solid #2d2d29;
+        border-radius: 28px;
+        background-color: #141413;
+        box-shadow: 0 18px 42px rgb(0 0 0 / 80%);
+        opacity: 0;
+        visibility: hidden;
+        transform: scale(0.92);
+        transform-origin: 28px 28px;
+        pointer-events: none;
+        transition:
+          opacity 160ms ease,
+          visibility 160ms ease,
+          transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+
+      .engine-menu.is-open {
+        opacity: 1;
+        visibility: visible;
+        transform: scale(1);
+        pointer-events: auto;
+      }
+
+      .engine-option {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        width: 100%;
+        height: 40px;
+        padding: 0 9px;
+        gap: 10px;
+        border: 0;
+        border-radius: 20px;
+        background: transparent;
+        color: #9a9a92;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+        cursor: pointer;
+        transition:
+          background-color 150ms ease,
+          color 150ms ease;
+      }
+
+      .engine-option[hidden] {
+        display: none;
+      }
+
+      .engine-option .engine-letter {
+        background-color: #232320;
+        color: #b8b8b0;
+        font-size: 12px;
+      }
+
+      .engine-option:hover,
+      .engine-option:focus-visible {
+        background-color: #20201d;
+        color: #f2f2ec;
+      }
+
+      .engine-option:hover .engine-letter,
+      .engine-option:focus-visible .engine-letter {
+        background-color: #363632;
+        color: #f2f2ec;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.01ms !important;
+          transition-delay: 0ms !important;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <main class="stage">
+      <div class="clock-group" aria-live="off">
+        <time id="date" class="date">----.--.-- · -</time>
+        <time id="clock" class="time">--:--:--</time>
+      </div>
+
+      <form
+        class="search"
+        id="search-form"
+        action="https://www.google.com/search"
+        method="get"
+        role="search"
+      >
+        <div class="engine-picker" id="engine-picker">
+          <button
+            class="engine-button"
+            id="engine-button"
+            type="button"
+            aria-label="検索エンジンを選択: Google"
+            aria-controls="engine-menu"
+            aria-haspopup="menu"
+            aria-expanded="false"
+          >
+            <span class="engine-letter" id="engine-letter" aria-hidden="true"
+              >G</span
+            >
+            <span class="engine-name" id="engine-name">Google</span>
+          </button>
+
+          <div
+            class="engine-menu"
+            id="engine-menu"
+            role="menu"
+            aria-label="検索エンジン"
+          >
+            <button
+              class="engine-option"
+              type="button"
+              role="menuitem"
+              hidden
+              data-engine="google"
+              data-letter="G"
+              data-name="Google"
+              data-action="https://www.google.com/search"
+              data-placeholder="Googleで検索"
+            >
+              <span class="engine-letter" aria-hidden="true">G</span>
+              <span>Google</span>
+            </button>
+
+            <button
+              class="engine-option"
+              type="button"
+              role="menuitem"
+              data-engine="bing"
+              data-letter="B"
+              data-name="Bing"
+              data-action="https://www.bing.com/search"
+              data-placeholder="Bingで検索"
+            >
+              <span class="engine-letter" aria-hidden="true">B</span>
+              <span>Bing</span>
+            </button>
+
+            <button
+              class="engine-option"
+              type="button"
+              role="menuitem"
+              data-engine="duckduckgo"
+              data-letter="D"
+              data-name="DuckDuckGo"
+              data-action="https://duckduckgo.com/"
+              data-placeholder="DuckDuckGoで検索"
+            >
+              <span class="engine-letter" aria-hidden="true">D</span>
+              <span>DuckDuckGo</span>
+            </button>
+          </div>
+        </div>
+
+        <textarea
+          class="search-input"
+          id="search-input"
+          name="q"
+          rows="1"
+          aria-label="Google検索"
+          placeholder="Googleで検索"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          enterkeyhint="search"
+        ></textarea>
+
+        <button
+          class="search-clear"
+          id="search-clear"
+          type="button"
+          aria-label="入力をクリア"
+          tabindex="-1"
+        >
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 14 14"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M3.5 3.5L10.5 10.5M10.5 3.5L3.5 10.5"
+              stroke="currentColor"
+              stroke-width="1.4"
+              stroke-linecap="round"
+            />
+          </svg>
+        </button>
+      </form>
+    </main>
+
+    <script>
+      (() => {
+        const STORAGE_KEY = "meiroku.searchEngine";
+        const MAX_INPUT_HEIGHT = 184;
+        const JST_OFFSET_MS = 32400000;
+        const WEEKDAYS = "日月火水木金土";
+
+        const dateElement = document.getElementById("date");
+        const clockElement = document.getElementById("clock");
+        const searchForm = document.getElementById("search-form");
+        const searchInput = document.getElementById("search-input");
+        const searchClear = document.getElementById("search-clear");
+        const enginePicker = document.getElementById("engine-picker");
+        const engineButton = document.getElementById("engine-button");
+        const engineLetter = document.getElementById("engine-letter");
+        const engineName = document.getElementById("engine-name");
+        const engineMenu = document.getElementById("engine-menu");
+        const engineOptions = Array.from(
+          engineMenu.querySelectorAll(".engine-option"),
+        );
+        const jstDate = new Date();
+
+        let clockTimerId = null;
+        let lastJstDay = -1;
+        let lastHasValue = false;
+        let lastInputHeight = 40;
+        let lastInputOverflow = false;
+
+        const pad2 = (n) => (n < 10 ? `0${n}` : `${n}`);
+
+        const updateJSTClock = () => {
+          clearTimeout(clockTimerId);
+          const nowMs = Date.now();
+          const jstMs = nowMs + JST_OFFSET_MS;
+          const totalSec = Math.floor(jstMs / 1000);
+          const formattedTime = `${pad2(Math.floor(totalSec / 3600) % 24)}:${pad2(Math.floor(totalSec / 60) % 60)}:${pad2(totalSec % 60)}`;
+
+          clockElement.textContent = formattedTime;
+          clockElement.dateTime = formattedTime;
+
+          const jstDay = Math.floor(jstMs / 86400000);
+          if (jstDay !== lastJstDay) {
+            lastJstDay = jstDay;
+            jstDate.setTime(jstMs);
+            const y = jstDate.getUTCFullYear();
+            const m = pad2(jstDate.getUTCMonth() + 1);
+            const d = pad2(jstDate.getUTCDate());
+            const w = WEEKDAYS[jstDate.getUTCDay()];
+            dateElement.textContent = `${y}.${m}.${d} · ${w}`;
+            dateElement.dateTime = `${y}-${m}-${d}`;
+          }
+
+          clockTimerId = setTimeout(
+            updateJSTClock,
+            Math.max(16, 1000 - (nowMs % 1000)),
+          );
+        };
+
+        const isEditableElement = (el) => {
+          if (!el) return false;
+          const tag = el.tagName;
+          return (
+            tag === "INPUT" ||
+            tag === "TEXTAREA" ||
+            tag === "SELECT" ||
+            el.isContentEditable
+          );
+        };
+
+        const syncSearchState = () => {
+          const hasValue = searchInput.value.length > 0;
+          if (hasValue !== lastHasValue) {
+            lastHasValue = hasValue;
+            searchForm.classList.toggle("has-value", hasValue);
+            searchClear.tabIndex = hasValue ? 0 : -1;
+          }
+
+          if (!hasValue) {
+            if (lastInputHeight !== 40) {
+              lastInputHeight = 40;
+              searchInput.style.height = "40px";
+            }
+            if (lastInputOverflow) {
+              lastInputOverflow = false;
+              searchInput.style.overflowY = "hidden";
+            }
+            return;
+          }
+
+          searchInput.style.height = "40px";
+          const scrollHeight = searchInput.scrollHeight;
+          const nextHeight = Math.min(
+            Math.max(40, scrollHeight),
+            MAX_INPUT_HEIGHT,
+          );
+          const nextOverflow = scrollHeight > MAX_INPUT_HEIGHT;
+
+          searchInput.style.height = `${nextHeight}px`;
+          lastInputHeight = nextHeight;
+
+          if (nextOverflow !== lastInputOverflow) {
+            lastInputOverflow = nextOverflow;
+            searchInput.style.overflowY = nextOverflow ? "auto" : "hidden";
+          }
+        };
+
+        const isMenuOpen = () => engineMenu.classList.contains("is-open");
+
+        const getSelectableOptions = () =>
+          engineOptions.filter((option) => !option.hidden);
+
+        const setEngineMenuOpen = (open) => {
+          engineMenu.classList.toggle("is-open", open);
+          engineButton.setAttribute("aria-expanded", String(open));
+        };
+
+        const applyEngine = (
+          option,
+          { save = true, focusInput = false } = {},
+        ) => {
+          engineOptions.forEach((item) => {
+            item.hidden = item === option;
+          });
+
+          const { engine, letter, name, action, placeholder } = option.dataset;
+          engineLetter.textContent = letter;
+          engineName.textContent = name;
+          engineButton.setAttribute(
+            "aria-label",
+            `検索エンジンを選択: ${name}`,
+          );
+          searchForm.action = action;
+          searchInput.setAttribute("aria-label", `${name}検索`);
+          searchInput.placeholder = placeholder;
+
+          if (save) {
+            try {
+              localStorage.setItem(STORAGE_KEY, engine);
+            } catch {}
+          }
+
+          if (focusInput) {
+            searchInput.focus();
+          }
+        };
+
+        const restoreEngine = (engineId) => {
+          if (!engineId) return;
+          const target = engineOptions.find(
+            (opt) => opt.dataset.engine === engineId,
+          );
+          if (target) {
+            applyEngine(target, { save: false });
+          }
+        };
+
+        const initEngine = () => {
+          try {
+            restoreEngine(localStorage.getItem(STORAGE_KEY));
+          } catch {}
+        };
+
+        engineButton.addEventListener("click", (event) => {
+          const opening = !isMenuOpen();
+          setEngineMenuOpen(opening);
+
+          if (opening && event.detail === 0) {
+            const firstOption = getSelectableOptions()[0];
+            if (firstOption) {
+              requestAnimationFrame(() => firstOption.focus());
+            }
+          }
+        });
+
+        engineButton.addEventListener("keydown", (event) => {
+          if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+
+          event.preventDefault();
+          if (!isMenuOpen()) {
+            setEngineMenuOpen(true);
+          }
+          const options = getSelectableOptions();
+          const target =
+            event.key === "ArrowUp" ? options[options.length - 1] : options[0];
+          if (target) {
+            requestAnimationFrame(() => target.focus());
+          }
+        });
+
+        engineMenu.addEventListener("keydown", (event) => {
+          const options = getSelectableOptions();
+          if (!options.length) return;
+
+          const currentIndex = options.indexOf(document.activeElement);
+          let nextIndex = -1;
+
+          switch (event.key) {
+            case "ArrowDown":
+              nextIndex =
+                currentIndex === -1 ? 0 : (currentIndex + 1) % options.length;
+              break;
+            case "ArrowUp":
+              nextIndex =
+                currentIndex <= 0 ? options.length - 1 : currentIndex - 1;
+              break;
+            case "Home":
+              nextIndex = 0;
+              break;
+            case "End":
+              nextIndex = options.length - 1;
+              break;
+            default:
+              return;
+          }
+
+          event.preventDefault();
+          options[nextIndex].focus();
+        });
+
+        engineMenu.addEventListener("click", (event) => {
+          const option = event.target.closest(".engine-option");
+          if (!option) return;
+          setEngineMenuOpen(false);
+          applyEngine(option, { focusInput: true });
+        });
+
+        enginePicker.addEventListener("focusout", (event) => {
+          if (isMenuOpen() && !enginePicker.contains(event.relatedTarget)) {
+            setEngineMenuOpen(false);
+          }
+        });
+
+        searchForm.addEventListener("click", (event) => {
+          if (event.target === searchForm) {
+            searchInput.focus();
+          }
+        });
+
+        searchInput.addEventListener("input", syncSearchState);
+
+        searchInput.addEventListener("keydown", (event) => {
+          if (
+            event.key === "Enter" &&
+            !event.shiftKey &&
+            !event.isComposing &&
+            event.keyCode !== 229
+          ) {
+            event.preventDefault();
+            if (searchInput.value.trim()) {
+              searchForm.requestSubmit();
+            }
+          }
+        });
+
+        searchClear.addEventListener("click", () => {
+          searchInput.value = "";
+          syncSearchState();
+          searchInput.focus();
+        });
+
+        searchForm.addEventListener("submit", (event) => {
+          const normalized = searchInput.value.replace(/\r?\n+/g, " ").trim();
+          if (!normalized) {
+            event.preventDefault();
+            searchInput.focus();
+            return;
+          }
+          if (normalized !== searchInput.value) {
+            searchInput.value = normalized;
+            syncSearchState();
+          }
+        });
+
+        document.addEventListener("click", (event) => {
+          if (isMenuOpen() && !enginePicker.contains(event.target)) {
+            setEngineMenuOpen(false);
+          }
+        });
+
+        document.addEventListener("keydown", (event) => {
+          if (event.isComposing || event.keyCode === 229) return;
+
+          if (event.key === "Escape") {
+            if (isMenuOpen()) {
+              event.preventDefault();
+              setEngineMenuOpen(false);
+              engineButton.focus();
+            } else if (document.activeElement === searchInput) {
+              event.preventDefault();
+              searchInput.blur();
+            }
+            return;
+          }
+
+          if (
+            event.key === "/" &&
+            !event.ctrlKey &&
+            !event.metaKey &&
+            !event.altKey
+          ) {
+            if (isEditableElement(document.activeElement)) return;
+
+            event.preventDefault();
+            if (isMenuOpen()) {
+              setEngineMenuOpen(false);
+            }
+            searchInput.focus();
+          }
+        });
+
+        window.addEventListener("resize", () => {
+          if (searchInput.value.length > 0) {
+            syncSearchState();
+          }
+        });
+
+        window.addEventListener("storage", (event) => {
+          if (event.key === STORAGE_KEY) {
+            restoreEngine(event.newValue);
+          }
+        });
+
+        window.addEventListener("pageshow", () => {
+          syncSearchState();
+          if (!document.hidden) {
+            updateJSTClock();
+          }
+        });
+
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) {
+            clearTimeout(clockTimerId);
+            clockTimerId = null;
+          } else {
+            updateJSTClock();
+          }
+        });
+
+        initEngine();
+        syncSearchState();
+        updateJSTClock();
+      })();
+    </script>
+  </body>
 </html>
